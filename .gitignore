@@ -1,0 +1,10 @@
+.env
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+.idea/
+.vscode/
+node_modules/
+.next/
