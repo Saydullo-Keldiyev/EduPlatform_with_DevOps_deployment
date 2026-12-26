@@ -235,6 +235,28 @@ Xato formati: `{"error":{"code":"...","message":"...","fields":{...}}}` — `mes
 
 ## Ishlab chiqish
 
+## Docker (3-kun amaliyoti)
+
+Go servislar uchun ildizdagi `Dockerfile` multi-stage build ishlatadi: `api`, `worker` va `manage`
+binary'lari Go 1.26 Alpine builder'da kompilyatsiya qilinadi, runtime esa distroless image'da
+`nonroot` user bilan ishlaydi. `web/Dockerfile` Next.js standalone build'ni Node 22 Alpine image'ida
+ishga tushiradi; runner user'i `nextjs`.
+
+Mahalliy build va tekshiruv natijalari (2026-12-22):
+
+| Image | Disk usage | Content size | Runtime user | Tekshiruv |
+|---|---:|---:|---|---|
+| `eduplatform-api:latest` | 62.1 MB | 15.3 MB | `nonroot:nonroot` | `/healthz` HTTP 200, status `ok` |
+| `eduplatform-web:day3` | 351 MB | 87.4 MB | `nextjs` | HTTP 307, `/login` ga yo'naltirdi |
+
+Docker versiyasida `docker images` ikki hajm ko'rsatadi. Web image'ning `DISK USAGE` qiymati
+250 MB maqsadidan katta, `CONTENT SIZE` esa kichik; mezon qaysi ustunga tegishli ekanini alohida
+qayd qilish kerak. API image ikkala ko'rsatkichda ham 40 MB maqsadidan past.
+
+`deploy/docker-compose.yml` mahalliy Postgres, Redis va API xizmatlarini boshqaradi. Fedora'da
+Postgres init SQL bind mount'i uchun `:ro,Z` ishlatiladi. `SECRET_KEY` Compose'ga `.env` orqali
+beriladi; `deploy/.env` Git tomonidan ignore qilinishi kerak.
+
 ```bash
 sqlc generate     # db/queries/*.sql o'zgargandan keyin
 scripts/test.sh   # testlar alohida bazada (eduplatform_test): migratsiya + go test ./...
